@@ -41,9 +41,9 @@ export class ArchivosCamionesHttpService {
     );
   }
 
-  download(archivo: ArchivoGridModel): Observable<void> {
+  download(archivo: ArchivoGridModel, ref?: HttpRef): Observable<void> {
     const fullUrl = this.url + 'download';
-    return this.http.downloadGet$(fullUrl, archivo.nombre, { id: archivo.id });
+    return this.http.downloadGet$(fullUrl, archivo.nombre, { id: archivo.id }, ref);
   }
 
   delete(IdArchivoCamion: number): Observable<void> {

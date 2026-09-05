@@ -16,10 +16,13 @@ import {
   ButtonComponent,
   FormFieldComponent,
   AlertService,
+  OverlaySpinnerComponent,
 } from 'lib-components';
 import { filter, switchMap } from 'rxjs';
 import { CamionesHttpService } from '../../services/http.service';
 import { UpsertCamionModel } from './models/upsert-model';
+import { HttpRef } from 'lib-servicios';
+import { CommonModule } from '@angular/common';
 
 @Component({
   selector: 'app-upsert-localidad-dialog',
@@ -30,9 +33,13 @@ import { UpsertCamionModel } from './models/upsert-model';
     ButtonComponent,
     ReactiveFormsModule,
     FormFieldComponent,
+    CommonModule,
+    OverlaySpinnerComponent
   ],
 })
 export class UpsertCamionDialogComponent implements OnInit {
+  private _ref: HttpRef = { loading: false };
+
   public id?: number;
   public formulario: FormGroup;
 
@@ -50,7 +57,7 @@ export class UpsertCamionDialogComponent implements OnInit {
     this.formSetup();
     //
     if(this.id){
-        this.httpService.get(this.id).subscribe((res) => {
+        this.httpService.get(this.id, this._ref).subscribe((res) => {
             this.formulario.patchValue(res);
         })
     }
@@ -87,7 +94,7 @@ export class UpsertCamionDialogComponent implements OnInit {
       .pipe(
         filter(Boolean),
         switchMap(() => {
-          return this.httpService.upsert(command);
+          return this.httpService.upsert(command, this._ref);
         }),
         switchMap(() => {
           return this.alertService.success$(
@@ -101,5 +108,9 @@ export class UpsertCamionDialogComponent implements OnInit {
 
   get tipo() {
     return this.formulario.get('idTipoCamion')
+  }
+
+  get ref() {
+    return this._ref;
   }
 }

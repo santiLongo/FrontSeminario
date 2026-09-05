@@ -22,14 +22,14 @@ export class CamionesHttpService {
         return this.http.getState(fullUrl, command, state, ref);
     }
 
-    get(id: number): Observable<UpsertCamionModel> {
+    get(id: number, ref?: HttpRef): Observable<UpsertCamionModel> {
         const fullUrl = this.url + `get`;
-        return this.http.get(fullUrl, { id });
+        return this.http.get(fullUrl, { id }, ref);
     }
 
-    upsert(command: UpsertCamionModel): Observable<void> {
+    upsert(command: UpsertCamionModel, ref?: HttpRef): Observable<void> {
         const fullUrl = this.url + `upsert`;
-        return this.http.post(fullUrl, command);
+        return this.http.post(fullUrl, command, ref);
     }
 
     darBaja(id: number): Observable<void> {

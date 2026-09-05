@@ -1,5 +1,7 @@
 <h2 mat-dialog-title>{{id ? 'Editar Camion' : 'Nuevo Camion'}}</h2>
 <mat-dialog-content>
+  <app-overlay-spinner *ngIf="ref.loading" ></app-overlay-spinner>
+  <!--  -->
   <form [formGroup]="formulario">
     <div class="row">
       <div class="col-6">

@@ -19,7 +19,7 @@ export class ArchivosCamionesDataService extends BaseGridService<ArchivoGridMode
   }
 
   download(item: ArchivoGridModel): Observable<void> {
-    return this.httpService.download(item);
+    return this.httpService.download(item, this.ref);
   }
 
   delete(id: number): Observable<void> {

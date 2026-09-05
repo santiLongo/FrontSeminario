@@ -4,17 +4,19 @@ import {
   AlertService,
   GridComponent,
   GridConfig,
+  OverlaySpinnerComponent,
 } from 'lib-components';
 import { filter, switchMap } from 'rxjs';
 import { ArchivoGridModel } from './models/models';
 import { ArchivosCamionesDataService } from './services/data.service';
 import { SubirArchivosDialogComponent } from './subir-dialog/subir-dialog';
-import { DialogService } from 'lib-servicios';
+import { ApiHttpService, DialogService, HttpRef } from 'lib-servicios';
+import { CommonModule } from '@angular/common';
 
 @Component({
   selector: 'app-archivos-dialog',
   templateUrl: './archivos-dialog.html',
-  imports: [MatDialogModule, GridComponent],
+  imports: [MatDialogModule, GridComponent, OverlaySpinnerComponent, CommonModule],
   providers: [ArchivosCamionesDataService],
 })
 export class ArchivosDialogComponent implements OnInit, AfterViewInit {
@@ -41,6 +43,9 @@ export class ArchivosDialogComponent implements OnInit, AfterViewInit {
 
   gridSetUp() {
     this.gridConfig = {
+      scroll: {
+        y: 400
+      },
       columns: [
         {
           key: 'id',
@@ -123,5 +128,9 @@ export class ArchivosDialogComponent implements OnInit, AfterViewInit {
         ),
       )
       .subscribe(() => this.dataService.search());
+  }
+
+  get ref(): HttpRef{
+    return this.dataService.ref;
   }
 }

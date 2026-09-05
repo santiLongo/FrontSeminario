@@ -12,12 +12,14 @@ import {
   MatDialogRef,
   MatDialogModule,
 } from '@angular/material/dialog';
-import { ComboComponent, ButtonComponent, FormFieldComponent, AlertService, GridComponent, GridConfig, DateFormFieldComponent, DecimalFormFieldComponent } from 'lib-components';
+import { ComboComponent, ButtonComponent, FormFieldComponent, AlertService, GridComponent, GridConfig, DateFormFieldComponent, DecimalFormFieldComponent, OverlaySpinnerComponent } from 'lib-components';
 import { filter, switchMap } from 'rxjs';
 import { MantenimientoHttpService } from '../../services/http.service';
 import { UpsertDataService } from './data.service';
 import { UpsertMantenimientoModel, UpsertTareas } from './models/upsert-model';
 import { TallerDialogService } from '../../../talleres/services/dialog.service';
+import { HttpRef } from 'lib-servicios';
+import { CommonModule } from '@angular/common';
 
 @Component({
   selector: 'app-upsert-localidad-dialog',
@@ -31,7 +33,9 @@ import { TallerDialogService } from '../../../talleres/services/dialog.service';
     GridComponent,
     DateFormFieldComponent,
     DecimalFormFieldComponent,
-    FormsModule
+    FormsModule,
+    OverlaySpinnerComponent,
+    CommonModule
 ],
   providers: [UpsertDataService],
 })
@@ -65,7 +69,7 @@ export class UpsertProveedorDialogComponent implements OnInit {
     if (this.idMantenimiento) {
       this.readonly = true;
       this.httpService
-        .get(this.idMantenimiento)
+        .get(this.idMantenimiento, this.ref)
         .subscribe((res: UpsertMantenimientoModel) => {
           this.dataService.addAll(res.tareas);
           this.formulario.patchValue({
@@ -162,7 +166,7 @@ export class UpsertProveedorDialogComponent implements OnInit {
       .pipe(
         filter(Boolean),
         switchMap(() => {
-          return this.httpService.upsert(command);
+          return this.httpService.upsert(command, this.ref);
         }),
         switchMap(() => {
           return this.alertService.success$(
@@ -172,5 +176,9 @@ export class UpsertProveedorDialogComponent implements OnInit {
         }),
       )
       .subscribe(() => this.salir());
+  }
+
+  get ref(): HttpRef {
+    return this.dataService.ref;
   }
 }

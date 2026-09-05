@@ -31,14 +31,14 @@ export class MantenimientoHttpService {
     return this.http.getState(fullUrl, command, state, ref);
   }
 
-  upsert(command: UpsertMantenimientoModel): Observable<void> {
+  upsert(command: UpsertMantenimientoModel, ref?: HttpRef): Observable<void> {
     const fullUrl = this.url + 'upsert';
-    return this.http.postWithBlock(fullUrl, command);
+    return this.http.post(fullUrl, command, ref);
   }
 
-  get(idMantenimiento: number): Observable<UpsertMantenimientoModel> {
+  get(idMantenimiento: number, ref?: HttpRef): Observable<UpsertMantenimientoModel> {
     const fullUrl = this.url + 'get';
-    return this.http.getWithBlock(fullUrl, { idMantenimiento });
+    return this.http.get(fullUrl, { idMantenimiento }, ref);
   }
 
   informarSalida(command: InfomarSalida): Observable<void> {
