@@ -5,6 +5,6 @@ export const environment = {
   urlViajes: 'https://santilongo.duckdns.org/lognet-test-api/api/'
 
 
-  // urlLogin: 'http://localhost:5281/api/',
-  // urlViajes: 'http://localhost:5281/api/'
+  //urlLogin: 'http://localhost:5281/api/',
+  //urlViajes: 'http://localhost:5281/api/'
 };
