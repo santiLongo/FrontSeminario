@@ -2,7 +2,6 @@ import { Injectable } from '@angular/core';
 import { GestionViajesFilterModel } from '../models/filter-model';
 import { Observable } from 'rxjs';
 import { GestionViajesGridModel } from '../models/grid-model';
-import { ForzarEstadoModel } from '../dialogs/forzar-estado/models/forzar-estado-model';
 import { InformarDescargaModel } from '../dialogs/informar-descarga/models/informar-descarga-model';
 import { ViajesLibService } from '../../config/viajes.service';
 import { ObservacionesModel } from '../dialogs/observaciones/model/model';
@@ -32,9 +31,9 @@ export class GestionViajesHttpService {
     return this.http.getState(fullUrl, command, state, ref);
   }
 
-  forzarEstado(command: ForzarEstadoModel): Observable<void> {
-    const fullUrl = this.url + 'forzar-estado';
-    return this.http.postWithBlock(fullUrl, command);
+  borrar(idViaje: number): Observable<void> {
+    const fullUrl = this.url + 'delete';
+    return this.http.postWithBlock(fullUrl, { idViaje }, { useNovedades: true });
   }
 
   informarDescarga(command: InformarDescargaModel): Observable<void> {

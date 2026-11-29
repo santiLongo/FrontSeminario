@@ -7,19 +7,21 @@ import {
   DateFormFieldComponent,
   ComboComponent,
   ViajeMaskComponent,
+  FormFieldComponent,
+  AlertService,
   GridConfig
 } from 'lib-components';
-import { FormBuilder, FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
 import { GestionViajesDataService } from '../service/data.service';
 import { GestionViajesGridModel } from '../models/grid-model';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
-import { ForzarEstadoDialog } from '../dialogs/forzar-estado/forzar-estado-dialog';
 import { InformarDescargaDialog } from '../dialogs/informar-descarga/informar-descarga-dialog';
-import { MatButtonToggleModule } from '@angular/material/button-toggle';
+import { filter, switchMap } from 'rxjs';
 import { Observaciones } from '../dialogs/observaciones/observaciones';
 import { DialogService } from 'lib-servicios';
+import { GestionViajesHttpService } from '../service/http.service';
 
 @Component({
   standalone: true,
@@ -36,7 +38,7 @@ import { DialogService } from 'lib-servicios';
     DateFormFieldComponent,
     ComboComponent,
     ViajeMaskComponent,
-    MatButtonToggleModule
+    FormFieldComponent
   ],
 })
 export class GestionViajesComponent implements OnInit, AfterViewInit {
@@ -49,7 +51,9 @@ export class GestionViajesComponent implements OnInit, AfterViewInit {
     private router: Router,
     private route: ActivatedRoute,
     private dialog: MatDialog,
-    private dialogService: DialogService
+    private dialogService: DialogService,
+    private alertService: AlertService,
+    private httpService: GestionViajesHttpService
   ) {}
 
   ngOnInit(): void {
@@ -64,7 +68,7 @@ export class GestionViajesComponent implements OnInit, AfterViewInit {
 
   formSetup() {
     this.form = this.fb.group({
-      idCamion: [],
+      patente: [],
       idCliente: [],
       idChofer: [],
       idLocalidadDestino: [],
@@ -72,7 +76,6 @@ export class GestionViajesComponent implements OnInit, AfterViewInit {
       nroViaje: [],
       fechaAltaDesde: [],
       fechaAltaHasta: [],
-      estado: [1],
     });
   }
 
@@ -80,30 +83,26 @@ export class GestionViajesComponent implements OnInit, AfterViewInit {
     this.gridConfig = {
       columns: [
         { key: 'idViaje', title: 'ID Viaje', type: 'numeric', hidden: true },
+        {
+          key: 'fechaAlta',
+          title: 'Fecha de Alta',
+          type: 'date',
+          format: 'ddMMyyyy',
+        },
         { key: 'nroViaje', title: 'Nro. Viaje', type: 'text' },
-        { key: 'estado', title: 'Estado', type: 'text' },
         { key: 'cliente', title: 'Cliente', type: 'text' },
         { key: 'chofer', title: 'Chofer', type: 'text' },
-        { key: 'patente', title: 'Patente del Camion', type: 'text' },
-        { key: 'carga', title: 'Carga', type: 'text' },
         {
-          key: 'kilometros',
-          title: 'Kilometros',
-          type: 'numeric',
-          format: '{0:2}',
+          key: 'patenteCamion',
+          title: 'Equipo',
+          type: 'group',
+          group: [
+            { key: 'patenteCamion', title: 'Camion', type: 'text' },
+            { key: 'patenteAcoplado', title: 'Acoplado', type: 'text' },
+          ],
         },
-        {
-          key: 'montoTotal',
-          title: 'Monto Total',
-          type: 'numeric',
-          format: '{0:2}',
-        },
-        {
-          key: 'cobrado',
-          title: 'Cobrado',
-          type: 'numeric',
-          format: '{0:2}',
-        },
+        { key: 'procedencia', title: 'Procedencia', type: 'text' },
+        { key: 'destino', title: 'Destino', type: 'text' },
         {
           key: 'fechaPartida',
           title: 'Fecha de Partida',
@@ -116,12 +115,18 @@ export class GestionViajesComponent implements OnInit, AfterViewInit {
           type: 'date',
           format: 'ddMMyyyy',
         },
-        { key: 'userName', title: 'Nombre de Usuario', type: 'text' },
+        {
+          key: 'kilometros',
+          title: 'Km',
+          type: 'numeric',
+          format: '{0:2}',
+        },
+        { key: 'userName', title: 'Usuario', type: 'text' },
         {
           key: 'userDateTime',
           title: 'Fecha de Usuario',
           type: 'date',
-          format: 'ddMMyyyy hh:MM:ss',
+          format: 'ddMMyyyy',
         },
       ],
       menuActions: [
@@ -153,22 +158,23 @@ export class GestionViajesComponent implements OnInit, AfterViewInit {
           onClick: (rows) => this.editar(rows[0]),
         },
         {
+          key: 'borrar',
+          label: 'Borrar Viaje',
+          type: 'danger',
+          icon: 'delete',
+          disabledOnEmptyRows: true,
+          position: 'right',
+          onClick: (rows) => this.borrar(rows[0]),
+        },
+        {
           key: 'descarga',
           label: 'Informar Descarga',
           type: 'secondary',
           icon: 'assignment_add',
           disabledOnEmptyRows: true,
-          disabled: (rows) => rows[0].estado !== 'En Viaje',
           onClick: (rows) => this.informarDescarga(rows[0]),
         },
-        {
-          key: 'estado',
-          label: 'Forzar Estado',
-          type: 'warning',
-          icon: 'warning',
-          disabledOnEmptyRows: true,
-          onClick: (rows) => this.forzarEstado(rows[0]),
-        },
+        
         {
           key: 'obs',
           label: 'Ver Observciones',
@@ -206,12 +212,14 @@ export class GestionViajesComponent implements OnInit, AfterViewInit {
     });
   }
 
-  forzarEstado(row: GestionViajesGridModel) {
-    this.dialog.open(ForzarEstadoDialog, { data: { idViaje: row.idViaje }, width: '800px' })
-    .afterClosed()
-    .subscribe(() => {
-      this.onBuscar()
-    });
+  borrar(row: GestionViajesGridModel) {
+    this.alertService
+      .info$('Esta seguro?', `Desea borrar el viaje ${row.nroViaje}? No se puede deshacer.`)
+      .pipe(
+        filter(Boolean),
+        switchMap(() => this.httpService.borrar(row.idViaje)),
+      )
+      .subscribe(() => this.onBuscar());
   }
 
   informarDescarga(row: GestionViajesGridModel) {
@@ -227,9 +235,5 @@ export class GestionViajesComponent implements OnInit, AfterViewInit {
       data: { idViaje: row.idViaje },
       size: 'xl'
     })
-  }
-
-  get estado() {
-    return this.form.get('estado') as FormControl;
   }
 }

@@ -1,16 +1,16 @@
 export interface GestionViajesGridModel {
     idViaje: number;
+    fechaAlta: Date;
     nroViaje: string;
     cliente: string;
-    patente: string;
-    carga: string;
     chofer: string;
-    kilometros: number;
-    montoTotal: number;
-    cobrado: number;
-    estado: string;
+    patenteCamion: string;
+    patenteAcoplado: string;
+    procedencia: string;
+    destino: string;
     fechaPartida: Date;
     fechaDescarga: Date;
+    kilometros: number;
     userName: string;
     userDateTime: Date;
 }

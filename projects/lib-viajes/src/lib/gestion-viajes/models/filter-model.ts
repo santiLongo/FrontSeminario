@@ -1,5 +1,5 @@
 export interface GestionViajesFilterModel{
-    idCamion?: number;
+    patente?: string;
     idCliente?: number;
     idChofer?: number;
     idLocalidadDestino?: number;
@@ -7,5 +7,4 @@ export interface GestionViajesFilterModel{
     nroViaje?: string;
     fechaAltaDesde?: Date;
     fechaAltaHasta?: Date;
-    estado?: number;
 }

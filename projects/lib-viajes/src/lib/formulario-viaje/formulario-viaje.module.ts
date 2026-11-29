@@ -1,4 +1,5 @@
 import { NgModule } from '@angular/core';
+import { DecimalPipe } from '@angular/common';
 import { ReactiveFormsModule } from '@angular/forms';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatStepperModule } from '@angular/material/stepper';
@@ -33,6 +34,7 @@ import { AccionesEspecialesComponent } from './components/acciones-especiales/ac
     MultipleComboComponent,
     MatProgressSpinnerModule,
     FormularioViajesRoutes,
+    DecimalPipe,
   ],
   declarations: [
     FormularioViajeRouterComponent,

@@ -1,6 +1,8 @@
 <h2 mat-dialog-title>Mantenimiento</h2>
 <mat-dialog-content>
-  <app-overlay-spinner></app-overlay-spinner>
+  @if (ref.loading) {
+    <app-overlay-spinner text="Guardando el mantenimiento" />
+  }
   <!--  -->
   <form [formGroup]="formulario">
     <div class="row">

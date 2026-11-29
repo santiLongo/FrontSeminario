@@ -1,8 +1,10 @@
+import { TipoComisionChofer } from './formulario-data';
+
 export interface FormularioAddCommand{
     cliente: number;
     kilometros: number;
-    destinos: number[];
-    procendecias: number[];
+    idLocalidadDestino: number;
+    idLocalidadProcedencia: number;
     montoTotal: number;
     idMoneda: number;
     fechaPartida: Date;
@@ -10,5 +12,7 @@ export interface FormularioAddCommand{
     camion: number;
     semirremolque: number;
     carga: string;
-    kilos: number
+    kilos: number;
+    tipoComisionChofer: TipoComisionChofer | null;
+    valorComisionChofer: number | null;
 }

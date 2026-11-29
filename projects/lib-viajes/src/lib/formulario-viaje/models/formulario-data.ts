@@ -3,8 +3,8 @@ export interface FormularioDataViaje {
   datosChofer: DatosChoferViaje;
   datosCliente: DatosClienteViaje;
   datosCamion: DatosCamionViaje;
-  datosDestino: number[];
-  datosProcedencias: number[];
+  datosDestino: number;
+  datosProcedencias: number;
 }
 
 export interface FormularioGetDataViaje {
@@ -12,8 +12,8 @@ export interface FormularioGetDataViaje {
   datosChofer: DatosChoferViaje;
   datosCliente: DatosClienteViaje;
   datosCamion: DatosCamionViaje;
-  datosDestino: DatosUbicacion[];
-  datosProcedencias: DatosUbicacion[];
+  datosDestino: DatosUbicacion | null;
+  datosProcedencias: DatosUbicacion | null;
 }
 
 // =======================
@@ -44,11 +44,18 @@ export interface DatosPrincipalesViaje {
 // CHOFER
 // =======================
 
+export type TipoComisionChofer = 'PORCENTAJE' | 'FIJO';
+
+export type OpcionComisionChofer = TipoComisionChofer | 'SIN_COMISION';
+
 export interface DatosChoferViaje {
   idChofer: number;
   nombreCompleto: string;
   nroRegistro: number;
   dni: number;
+  tipoComision: OpcionComisionChofer | null;
+  valorComision: number | null;
+  montoComision: number | null;
 }
 
 // =======================

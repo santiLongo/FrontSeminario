@@ -28,6 +28,43 @@
       ></app-form-field>
     </div>
   </div>
+
+  <div class="row">
+    <div class="col-6">
+      <app-combo
+        [label]="'Comision del chofer'"
+        [isLocal]="true"
+        [data]="opcionesTipoComision"
+        formControlName="tipoComision"
+        [readonly]="readonly"
+      ></app-combo>
+    </div>
+    <div class="col-6">
+      <app-decimal-form-field
+        [label]="labelValorComision"
+        formControlName="valorComision"
+        [readonly]="readonly || sinComision"
+      ></app-decimal-form-field>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col-12">
+      @if (datosChofer.hasError('comisionTipoRequerido')) {
+        <small class="text-danger">Seleccione el tipo de comision.</small>
+      } @else if (datosChofer.hasError('comisionValorRequerido')) {
+        <small class="text-danger">Ingrese el valor de la comision.</small>
+      } @else if (datosChofer.hasError('comisionPorcentajeFueraDeRango')) {
+        <small class="text-danger">El porcentaje debe estar entre 0 y 100.</small>
+      } @else if (datosChofer.hasError('comisionMontoNegativo')) {
+        <small class="text-danger">El monto fijo no puede ser negativo.</small>
+      } @else if (comisionEstimada !== null) {
+        <small class="text-body-secondary">
+          Comision estimada: $ {{ comisionEstimada | number: '1.2-2' }}
+        </small>
+      }
+    </div>
+  </div>
 </form>
 
 <h6 class="card-subtitle mb-2 text-body-secondary">Camion</h6>
@@ -55,7 +92,7 @@
       <app-combo
         formControlName="idSemi"
         type="ComboSemis"
-        [label]="'Semirremolque'"
+        [label]="'Semirremolque / Acoplado'"
         [readonly]="readonly"
       ></app-combo>
     </div>
@@ -69,25 +106,25 @@
   </div>
 </form>
 
-<h6 class="card-subtitle mb-2 text-body-secondary">Procedencias y Destinos</h6>
+<h6 class="card-subtitle mb-2 text-body-secondary">Procedencia y Destino</h6>
 
 <form [formGroup]="formulario">
   <div class="row">
     <div class="col-6">
-      <app-multiple-combo
-        [label]="'Procedencias'"
+      <app-combo
+        [label]="'Procedencia'"
         [type]="'ComboDestinoProcedencias'"
         formControlName="datosProcedencias"
         [readonly]="readonly"
-      ></app-multiple-combo>
+      ></app-combo>
     </div>
     <div class="col-6">
-      <app-multiple-combo
-        [label]="'Destinos'"
+      <app-combo
+        [label]="'Destino'"
         [type]="'ComboDestinoProcedencias'"
         formControlName="datosDestino"
         [readonly]="readonly"
-      ></app-multiple-combo>
+      ></app-combo>
     </div>
   </div>
 </form>

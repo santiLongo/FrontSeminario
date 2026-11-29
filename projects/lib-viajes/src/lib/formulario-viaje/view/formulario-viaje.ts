@@ -22,7 +22,11 @@ import { AlertService } from 'lib-components';
 import { Subject, switchMap, takeUntil, tap } from 'rxjs';
 import { MapToAltaModel, MapToUpdateModel } from '../helpers/mappers';
 import { Location } from '@angular/common';
-import { ComboCamiones, ComboSemi } from '../types/types';
+import {
+  comisionChoferValidator,
+  SIN_COMISION,
+  TIPO_COMISION_POR_DEFECTO,
+} from '../helpers/comision-chofer';
 
 @Component({
   standalone: false,
@@ -66,11 +70,10 @@ export class FormularioViajeComponent
           this.formulario.patchValue({
             ...this.data,
             idCamion: this.data.datosCamion.idCamion,
-            datosDestino: this.data.datosDestino?.map((x) => x.idDestino),
-            datosProcedencias: this.data.datosProcedencias?.map(
-              (x) => x.idProcedencia,
-            ),
+            datosDestino: this.data.datosDestino?.idDestino ?? null,
+            datosProcedencias: this.data.datosProcedencias?.idProcedencia ?? null,
           });
+          this.tipoComision.setValue(this.data.datosChofer.tipoComision ?? SIN_COMISION);
         },
         error: (error) => {
           this.alertService
@@ -136,6 +139,10 @@ export class FormularioViajeComponent
       )
       .subscribe();
     //
+    this.tipoComision.valueChanges
+      .pipe(takeUntil(this.destroy$))
+      .subscribe((tipo) => this.limpiarValorSinComision(tipo));
+    //
     this.montoTotal.valueChanges
       .pipe(takeUntil(this.destroy$))
       .subscribe(() => this.calcularPrecioKm());
@@ -147,6 +154,12 @@ export class FormularioViajeComponent
     this.precioKm.valueChanges
       .pipe(takeUntil(this.destroy$))
       .subscribe(() => this.calcularTotal());
+  }
+
+  private limpiarValorSinComision(tipo: string | null) {
+    if (tipo === SIN_COMISION) {
+      this.valorComision.setValue(null, { emitEvent: false });
+    }
   }
 
   ngOnDestroy(): void {
@@ -167,11 +180,17 @@ export class FormularioViajeComponent
         carga: [],
         kilos: [],
       }),
-      datosChofer: this.fb.group({
-        idChofer: [, { validators: Validators.required, updateOn: 'blur' }],
-        nroRegistro: [],
-        dni: [],
-      }),
+      datosChofer: this.fb.group(
+        {
+          idChofer: [, { validators: Validators.required, updateOn: 'blur' }],
+          nroRegistro: [],
+          dni: [],
+          tipoComision: [TIPO_COMISION_POR_DEFECTO],
+          valorComision: [null],
+          montoComision: [null],
+        },
+        { validators: comisionChoferValidator },
+      ),
       datosCliente: this.fb.group({
         idCliente: [, { validators: Validators.required, updateOn: 'blur' }],
         cuit: [],
@@ -182,8 +201,8 @@ export class FormularioViajeComponent
         idSemi: [, { updateOn: 'blur' }],
         ultimoMantenimientoSemi: [],
       }),
-      datosDestino: this.fb.control<number[]>([], Validators.required),
-      datosProcedencias: this.fb.control<number[]>([], Validators.required),
+      datosDestino: this.fb.control<number | null>(null, Validators.required),
+      datosProcedencias: this.fb.control<number | null>(null, Validators.required),
     });
   }
 
@@ -294,6 +313,14 @@ export class FormularioViajeComponent
 
   get chofer() {
     return this.datosChofer.get('idChofer') as FormControl;
+  }
+
+  get tipoComision() {
+    return this.datosChofer.get('tipoComision') as FormControl;
+  }
+
+  get valorComision() {
+    return this.datosChofer.get('valorComision') as FormControl;
   }
 
   get camion() {
