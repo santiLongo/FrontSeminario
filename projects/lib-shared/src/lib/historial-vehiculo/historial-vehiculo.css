@@ -1,0 +1,99 @@
+.tarjetas {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.tarjeta {
+  background: #f3f5f8;
+  border-radius: 8px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.tarjeta small {
+  color: #4b5563;
+}
+
+.tarjeta .valor {
+  font-size: 1.5rem;
+  font-weight: 500;
+  color: #1f2937;
+}
+
+.tarjeta .desglose {
+  font-size: 0.8rem;
+}
+
+.linea-de-tiempo {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+}
+
+.linea-de-tiempo li {
+  display: grid;
+  grid-template-columns: 110px 36px 1fr;
+}
+
+/* Fecha y km a la izquierda del eje */
+.cuando {
+  text-align: right;
+  padding: 14px 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.cuando small {
+  color: #4b5563;
+}
+
+/* Linea vertical continua con el punto de cada mantenimiento */
+.eje {
+  position: relative;
+  display: flex;
+  justify-content: center;
+}
+
+.eje::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: #cbd5e1;
+}
+
+.punto {
+  position: relative;
+  margin-top: 20px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--bs-primary, #0d6efd);
+}
+
+.contenido {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 14px 0;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.que {
+  display: flex;
+  flex-direction: column;
+}
+
+.que small {
+  color: #4b5563;
+}
+
+.importe {
+  margin-left: auto;
+  white-space: nowrap;
+}

@@ -38,3 +38,7 @@ input[type="number"]{
     --color-cinco: #bdb8ad; 
     --color-texto: #000000;
 }
+/* Dialogo abierto como panel lateral derecho (por ej. historial del vehiculo) */
+.panel-lateral .mat-mdc-dialog-surface {
+  border-radius: 0;
+}

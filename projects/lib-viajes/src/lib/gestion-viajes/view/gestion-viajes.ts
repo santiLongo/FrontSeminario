@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, OnInit } from '@angular/core';
+import { AfterViewInit, Component, OnInit, TemplateRef, ViewChild } from '@angular/core';
 import {
   CoreViewComponent,
   FilterComponent,
@@ -22,6 +22,7 @@ import { filter, switchMap } from 'rxjs';
 import { Observaciones } from '../dialogs/observaciones/observaciones';
 import { DialogService } from 'lib-servicios';
 import { GestionViajesHttpService } from '../service/http.service';
+import { VehiculoLinkComponent } from 'lib-shared';
 
 @Component({
   standalone: true,
@@ -38,10 +39,14 @@ import { GestionViajesHttpService } from '../service/http.service';
     DateFormFieldComponent,
     ComboComponent,
     ViajeMaskComponent,
-    FormFieldComponent
+    FormFieldComponent,
+    VehiculoLinkComponent,
   ],
 })
 export class GestionViajesComponent implements OnInit, AfterViewInit {
+  @ViewChild('camionTpl', { static: true }) camionTpl: TemplateRef<any>;
+  @ViewChild('acopladoTpl', { static: true }) acopladoTpl: TemplateRef<any>;
+
   public form: FormGroup;
   public gridConfig: GridConfig<GestionViajesGridModel>;
 
@@ -97,8 +102,8 @@ export class GestionViajesComponent implements OnInit, AfterViewInit {
           title: 'Equipo',
           type: 'group',
           group: [
-            { key: 'patenteCamion', title: 'Camion', type: 'text' },
-            { key: 'patenteAcoplado', title: 'Acoplado', type: 'text' },
+            { key: 'patenteCamion', title: 'Camion', type: 'template', template: this.camionTpl },
+            { key: 'patenteAcoplado', title: 'Acoplado', type: 'template', template: this.acopladoTpl },
           ],
         },
         { key: 'procedencia', title: 'Procedencia', type: 'text' },

@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, OnInit } from '@angular/core';
+import { AfterViewInit, Component, OnInit, TemplateRef, ViewChild } from '@angular/core';
 import {
   CoreViewComponent,
   FilterComponent,
@@ -19,6 +19,7 @@ import { TipoCamionDialogComponent } from '../dialogs/tipo-camion/tipo-camion';
 import { ArchivosDialogComponent } from '../dialogs/archivos-dialog/archivos-dialog';
 import { DialogService } from 'lib-servicios';
 import { CamionDialogService } from '../services/dialog.service';
+import { FICHA_VEHICULO_PANEL, FichaVehiculoDialogComponent, VehiculoLinkComponent } from 'lib-shared';
 
 @Component({
   selector: 'app-camion',
@@ -31,14 +32,17 @@ import { CamionDialogService } from '../services/dialog.service';
     GridComponent,
     ButtonComponent,
     ComboComponent,
+    VehiculoLinkComponent,
   ],
   providers: [CamionesDataService],
 })
 export class CamionComponent implements OnInit, AfterViewInit {
+  @ViewChild('patenteTpl', { static: true }) patenteTpl: TemplateRef<any>;
+
   gridConfig: GridConfig<CamionesGridModel>;
   formulario: FormGroup;
 
-  constructor(public dataService: CamionesDataService, private fb: FormBuilder, private dialog: CamionDialogService, private alertService: AlertService) {}
+  constructor(public dataService: CamionesDataService, private fb: FormBuilder, private dialog: CamionDialogService, private alertService: AlertService, private dialogService: DialogService) {}
 
   ngOnInit(): void {
     this.formSetup();
@@ -64,7 +68,7 @@ export class CamionComponent implements OnInit, AfterViewInit {
     this.gridConfig = {
       columns: [
         { key: 'id', title: 'ID', type: 'numeric', hidden: true },
-        { key: 'patente', title: 'Patente', type: 'text', filter: true, sortable: true },
+        { key: 'patente', title: 'Patente', type: 'template', template: this.patenteTpl, filter: true, sortable: true },
         { key: 'marca', title: 'Marca', type: 'text' },
         { key: 'modelo', title: 'Modelo', type: 'text' },
         { key: 'nroChasis', title: 'Nro Chasis', type: 'text' },
@@ -101,6 +105,17 @@ export class CamionComponent implements OnInit, AfterViewInit {
           disabledOnEmptyRows: true,
           onClick: (rows) => {
             this.openUpsert(rows[0].id)
+          }
+        },
+        {
+          key: 'ficha',
+          icon: 'schedule',
+          label: 'Ficha',
+          type: 'info',
+          position: 'right',
+          disabledOnEmptyRows: true,
+          onClick: (rows) => {
+            this.openFicha(rows[0])
           }
         },
         {
@@ -156,6 +171,13 @@ export class CamionComponent implements OnInit, AfterViewInit {
   openUpsert(id?: number) {
     this.dialog.openCamionUpsert$(id).subscribe(() => {
       this.onBuscar();
+    });
+  }
+
+  openFicha(item: CamionesGridModel) {
+    this.dialogService.open(FichaVehiculoDialogComponent, {
+      data: { idVehiculo: item.id },
+      config: FICHA_VEHICULO_PANEL,
     });
   }
 

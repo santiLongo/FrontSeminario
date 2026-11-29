@@ -1,0 +1,229 @@
+<div class="ficha-vehiculo">
+  @if (cargando && !ficha) {
+    <div class="esqueleto">
+      <div class="esq esq-titulo"></div>
+      <div class="esq-kpis">
+        <div class="esq"></div>
+        <div class="esq"></div>
+        <div class="esq"></div>
+        <div class="esq"></div>
+      </div>
+      <div class="esq esq-cuerpo"></div>
+    </div>
+  } @else if (error) {
+    <div class="vacio">No se pudo cargar la ficha del vehículo.</div>
+  } @else if (ficha) {
+    <!-- Encabezado -->
+    <header class="encabezado">
+      <div class="placa" [title]="'Patente ' + ficha.patente">
+        <span class="placa-banda">ARGENTINA</span>
+        <span class="placa-numero">{{ ficha.patente }}</span>
+      </div>
+      <div class="identidad">
+        <h2 class="nombre">{{ nombreVehiculo }}</h2>
+        @if (ficha.tipoCamion) {
+          <div class="etiquetas">
+            <span class="etiqueta">{{ ficha.tipoCamion }}</span>
+          </div>
+        }
+      </div>
+    </header>
+
+    <!-- Indicadores -->
+    <section class="kpis">
+      <div class="kpi">
+        <span class="kpi-label">Último km</span>
+        <span class="kpi-valor">
+          @if (resumenMantenimiento?.ultimoKm != null) {
+            {{ resumenMantenimiento?.ultimoKm | number: '1.0-0' }}
+          } @else {
+            —
+          }
+        </span>
+        <span class="kpi-pie">según mantenimientos</span>
+      </div>
+      <div class="kpi">
+        <span class="kpi-label">Último mantenimiento</span>
+        @if (resumenMantenimiento?.ultimoMantenimiento; as ultimo) {
+          <span class="kpi-valor">{{ ultimo.fecha | date: 'dd/MM/yyyy' }}</span>
+          <span class="kpi-pie" [title]="ultimo.titulo">{{ ultimo.titulo }}</span>
+        } @else {
+          <span class="kpi-valor">—</span>
+          <span class="kpi-pie">sin registros</span>
+        }
+      </div>
+      <div class="kpi">
+        <span class="kpi-label">Costo {{ anioCosto }}</span>
+        <span class="kpi-valor">$ {{ resumenMantenimiento?.costoAnioTotal ?? 0 | number: '1.0-0' }}</span>
+        <span class="kpi-pie">
+          Mant. $ {{ resumenMantenimiento?.costoAnioMantenimiento ?? 0 | number: '1.0-0' }} · Otros $
+          {{ resumenMantenimiento?.costoAnioOtros ?? 0 | number: '1.0-0' }}
+        </span>
+      </div>
+      <div class="kpi">
+        <span class="kpi-label">Viajes</span>
+        <span class="kpi-valor">{{ ficha.cantidadViajes | number: '1.0-0' }}</span>
+        <span class="kpi-pie">{{ ficha.kmRecorridos | number: '1.0-0' }} km recorridos</span>
+      </div>
+    </section>
+
+    <!-- Pestañas -->
+    <nav class="pestanias" role="tablist">
+      @for (p of pestanias; track p.id) {
+        <button
+          type="button"
+          role="tab"
+          class="pestania"
+          [class.activa]="pestania === p.id"
+          [attr.aria-selected]="pestania === p.id"
+          (click)="elegir(p.id)"
+        >
+          {{ p.label }}
+          @if (p.id === 'mantenimientos' && cantidadMantenimientos != null) {
+            <span class="contador">{{ cantidadMantenimientos }}</span>
+          }
+          @if (p.id === 'viajes') {
+            <span class="contador">{{ ficha.cantidadViajes }}</span>
+          }
+        </button>
+      }
+    </nav>
+
+    <div class="contenido-pestania" role="tabpanel">
+      @switch (pestania) {
+        <!-- General -->
+        @case ('general') {
+          <section class="tarjeta">
+            <h3 class="tarjeta-titulo">Datos del vehículo</h3>
+            <dl class="datos">
+              <div>
+                <dt>Marca</dt>
+                <dd>{{ ficha.marca || '—' }}</dd>
+              </div>
+              <div>
+                <dt>Modelo</dt>
+                <dd>{{ ficha.modelo || '—' }}</dd>
+              </div>
+              <div>
+                <dt>Tipo</dt>
+                <dd>{{ ficha.tipoCamion || '—' }}</dd>
+              </div>
+              <div>
+                <dt>Nº de chasis</dt>
+                <dd class="mono">{{ ficha.nroChasis || '—' }}</dd>
+              </div>
+              <div>
+                <dt>Nº de motor</dt>
+                <dd class="mono">{{ ficha.nroMotor || '—' }}</dd>
+              </div>
+              <div>
+                <dt>Fecha de alta</dt>
+                <dd>{{ (ficha.fechaAlta | date: 'dd/MM/yyyy') || '—' }}</dd>
+              </div>
+              @if (ficha.fechaBaja) {
+                <div>
+                  <dt>Fecha de baja</dt>
+                  <dd class="texto-peligro">{{ ficha.fechaBaja | date: 'dd/MM/yyyy' }}</dd>
+                </div>
+              }
+            </dl>
+          </section>
+
+          <div class="dos-columnas">
+            <section class="tarjeta">
+              <div class="tarjeta-cabecera">
+                <h3 class="tarjeta-titulo">Último viaje</h3>
+                <button type="button" class="link" (click)="elegir('viajes')">Ver todos</button>
+              </div>
+              @if (ultimoViaje; as viaje) {
+                <div class="resumen-fecha">{{ viaje.fechaPartida | date: 'dd/MM/yyyy' }}</div>
+                <div class="recorrido">
+                  {{ viaje.origen || 'Sin origen' }}
+                  <span class="flecha">→</span>
+                  {{ viaje.destino || 'Sin destino' }}
+                </div>
+                <div class="secundario">{{ viaje.chofer || 'Sin chofer' }} · {{ viaje.cliente || 'Sin cliente' }}</div>
+              } @else {
+                <div class="secundario">Todavía no hizo viajes.</div>
+              }
+            </section>
+
+            <section class="tarjeta">
+              <div class="tarjeta-cabecera">
+                <h3 class="tarjeta-titulo">Último mantenimiento</h3>
+                <button type="button" class="link" (click)="elegir('mantenimientos')">Ver todos</button>
+              </div>
+              @if (resumenMantenimiento?.ultimoMantenimiento; as ultimo) {
+                <div class="resumen-fecha">
+                  {{ ultimo.fecha | date: 'dd/MM/yyyy' }}
+                  @if (ultimo.kilometros != null) {
+                    <span class="secundario"> · {{ ultimo.kilometros | number: '1.0-0' }} km</span>
+                  }
+                </div>
+                <div class="recorrido">{{ ultimo.titulo }}</div>
+                <div class="secundario">
+                  {{ ultimo.categoria }}
+                  @if (ultimo.proveedor) {
+                    · {{ ultimo.proveedor }}
+                  }
+                </div>
+                <div class="importe-destacado">$ {{ ultimo.importe | number: '1.0-0' }}</div>
+              } @else {
+                <div class="secundario">No tiene mantenimientos cargados.</div>
+              }
+            </section>
+          </div>
+        }
+
+        <!-- Mantenimientos -->
+        @case ('mantenimientos') {
+          <app-historial-vehiculo [idVehiculo]="idVehiculo" [mostrarResumen]="false" />
+        }
+
+        <!-- Viajes -->
+        @case ('viajes') {
+          @if (!ficha.viajes.length) {
+            <div class="vacio">Este vehículo todavía no hizo viajes.</div>
+          } @else {
+            <div class="totales-viajes">
+              <span><strong>{{ ficha.cantidadViajes | number: '1.0-0' }}</strong> viajes</span>
+              <span><strong>{{ ficha.kmRecorridos | number: '1.0-0' }}</strong> km</span>
+              <span>Monto total <strong>$ {{ ficha.montoViajes | number: '1.0-0' }}</strong></span>
+            </div>
+
+            <ul class="lista-viajes">
+              @for (viaje of ficha.viajes; track viaje.idViaje) {
+                <li class="viaje">
+                  <div class="cuando">
+                    <strong>{{ viaje.fechaPartida | date: 'dd/MM/yyyy' }}</strong>
+                    <small>{{ viaje.nroViaje ? 'Nº ' + viaje.nroViaje : '#' + viaje.idViaje }}</small>
+                  </div>
+                  <div class="eje"><span class="punto"></span></div>
+                  <div class="detalle-viaje">
+                    <div class="que">
+                      <span class="recorrido">
+                        {{ viaje.origen || 'Sin origen' }}
+                        <span class="flecha">→</span>
+                        {{ viaje.destino || 'Sin destino' }}
+                      </span>
+                      <small class="secundario">
+                        {{ viaje.chofer || 'Sin chofer' }} · {{ viaje.cliente || 'Sin cliente' }}
+                        @if (viaje.kilometros) {
+                          · {{ viaje.kilometros | number: '1.0-0' }} km
+                        }
+                      </small>
+                      @if (viaje.comoSemirremolque) {
+                        <small class="nota-semi">Fue como semirremolque</small>
+                      }
+                    </div>
+                    <span class="monto">$ {{ viaje.montoTotal | number: '1.0-0' }}</span>
+                  </div>
+                </li>
+              }
+            </ul>
+          }
+        }
+      }
+    </div>
+  }
+</div>

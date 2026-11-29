@@ -1,0 +1,79 @@
+<div class="historial">
+  @if (mostrarResumen) {
+  <div class="tarjetas">
+    <div class="tarjeta">
+      <small>Último km</small>
+      <div class="valor">
+        @if (historial?.ultimoKm != null) {
+          {{ historial?.ultimoKm | number: '1.0-0' }}
+        } @else {
+          —
+        }
+      </div>
+    </div>
+    <div class="tarjeta">
+      <small>Último mantenimiento</small>
+      <div class="valor">
+        @if (historial?.ultimoMantenimiento; as ultimo) {
+          {{ ultimo.fecha | date: 'dd/MM/yyyy' }}
+        } @else {
+          —
+        }
+      </div>
+    </div>
+    <div class="tarjeta">
+      <small>{{ tituloCosto }}</small>
+      <div class="valor">$ {{ historial?.costoAnioTotal ?? 0 | number: '1.0-0' }}</div>
+      <small class="desglose">
+        Mantenimiento $ {{ historial?.costoAnioMantenimiento ?? 0 | number: '1.0-0' }} ·
+        Otros $ {{ historial?.costoAnioOtros ?? 0 | number: '1.0-0' }}
+      </small>
+    </div>
+  </div>
+  }
+
+  <form [formGroup]="formulario">
+    <div class="row">
+      <div class="col-12">
+        <app-combo
+          [label]="'Categoría'"
+          [type]="'ComboCategoriasGasto'"
+          [extraParams]="extraParamsCategoria"
+          formControlName="idCategoriaGasto"
+        ></app-combo>
+      </div>
+    </div>
+  </form>
+
+  @if (cargando) {
+    <p class="text-body-secondary">Cargando...</p>
+  } @else if (!historial?.lineaDeTiempo?.length) {
+    <p class="text-body-secondary">No hay mantenimientos para mostrar.</p>
+  } @else {
+    <ul class="linea-de-tiempo">
+      @for (item of historial?.lineaDeTiempo; track item.idGasto) {
+        <li>
+          <div class="cuando">
+            <strong>{{ item.fecha | date: 'dd/MM/yyyy' }}</strong>
+            @if (item.kilometros != null) {
+              <small>{{ item.kilometros | number: '1.0-0' }} km</small>
+            }
+          </div>
+          <div class="eje"><span class="punto"></span></div>
+          <div class="contenido">
+            <div class="que">
+              <strong>{{ item.titulo }}</strong>
+              <small>
+                {{ item.categoria }}
+                @if (item.proveedor) {
+                  · {{ item.proveedor }}
+                }
+              </small>
+            </div>
+            <span class="importe">$ {{ item.importe | number: '1.0-0' }}</span>
+          </div>
+        </li>
+      }
+    </ul>
+  }
+</div>

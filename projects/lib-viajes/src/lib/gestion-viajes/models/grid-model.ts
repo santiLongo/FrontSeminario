@@ -4,7 +4,9 @@ export interface GestionViajesGridModel {
     nroViaje: string;
     cliente: string;
     chofer: string;
+    idCamion: number;
     patenteCamion: string;
+    idAcoplado?: number;
     patenteAcoplado: string;
     procedencia: string;
     destino: string;

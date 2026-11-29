@@ -24,12 +24,12 @@ import { provideNzIcons } from 'ng-zorro-antd/icon';
 import { registerLocaleData } from '@angular/common';
 import localeEs from '@angular/common/locales/es';
 import localeEsAR from '@angular/common/locales/es-AR';
-import { DASHBOARD } from 'lib-shared';
+import { DASHBOARD, FICHA_VEHICULO, HISTORIAL_VEHICULO } from 'lib-shared';
 import { DashboardService } from 'src/service/dashboard.service';
+import { HistorialVehiculoService } from 'src/service/historial-vehiculo.service';
 import { APP_DATE_FORMATS, COMBO_DATA_PROVIDER } from 'lib-components';
 import { ComboHttpService } from 'src/service/combo-http.service';
 import { provideGeneralesListeners } from 'lib-generales';
-import { provideMantenimientoListeners } from 'lib-mantenimiento';
 
 registerLocaleData(localeEs)
 registerLocaleData(localeEsAR, 'es-AR');
@@ -65,8 +65,10 @@ export const appConfig: ApplicationConfig = {
       provide: DASHBOARD,
       useClass: DashboardService
     },
+    HistorialVehiculoService,
+    { provide: HISTORIAL_VEHICULO, useExisting: HistorialVehiculoService },
+    { provide: FICHA_VEHICULO, useExisting: HistorialVehiculoService },
     { provide: COMBO_DATA_PROVIDER, useExisting: ComboHttpService },
     provideGeneralesListeners(),
-    provideMantenimientoListeners()
   ],
 };

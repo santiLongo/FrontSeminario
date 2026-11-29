@@ -80,4 +80,12 @@
     <app-grid [dataService]="dataService" [config]="gridConfig"></app-grid>
   </div>
 </app-core-view>
+
+<ng-template #camionTpl let-row>
+  <app-vehiculo-link [idVehiculo]="row?.idCamion" [patente]="row?.patenteCamion" pestania="viajes" />
+</ng-template>
+
+<ng-template #acopladoTpl let-row>
+  <app-vehiculo-link [idVehiculo]="row?.idAcoplado" [patente]="row?.patenteAcoplado" pestania="viajes" />
+</ng-template>
 <p style="color: gray; font-family: cursive;">gestion-viaje</p>
