@@ -1,0 +1,28 @@
+<h6 class="card-subtitle mb-2 text-body-secondary">Detalle</h6>
+<app-grid [dataService]="dataService" [config]="config" [hiddenRefresh]="true"></app-grid>
+
+<div class="d-flex justify-content-end gap-4 mt-2">
+  <span>Materiales: <strong>$ {{ totalMateriales | number: '1.2-2' }}</strong></span>
+  <span>Mano de obra: <strong>$ {{ totalManoDeObra | number: '1.2-2' }}</strong></span>
+  <span>Total: <strong>$ {{ total | number: '1.2-2' }}</strong></span>
+</div>
+
+<ng-template #tipoRenglonTpl let-row>
+  {{ descripcionTipo(row) }}
+</ng-template>
+
+<ng-template #tipoRenglonEditTpl let-row>
+  <app-combo [label]="'Tipo'" [isLocal]="true" [data]="tiposRenglon" [(ngModel)]="row.tipoRenglon"></app-combo>
+</ng-template>
+
+<ng-template #cantidadEditTpl let-row>
+  <app-decimal-form-field [label]="'Cant.'" [(ngModel)]="row.cantidad" [decimals]="2"></app-decimal-form-field>
+</ng-template>
+
+<ng-template #precioEditTpl let-row>
+  <app-decimal-form-field [label]="'Precio unit.'" [(ngModel)]="row.precioUnitario" [decimals]="2"></app-decimal-form-field>
+</ng-template>
+
+<ng-template #importeTpl let-row>
+  $ {{ importeDe(row) | number: '1.2-2' }}
+</ng-template>

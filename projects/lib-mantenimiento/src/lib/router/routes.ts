@@ -7,7 +7,7 @@ export const MantenimientoRoutes: Routes = [
     loadComponent: () =>
       import('./router').then((m) => m.MantenimientoRouterComponent),
     data: {
-      title: 'Mantenimiento',
+      title: 'Gastos',
     },
     children: [
       {
@@ -16,22 +16,22 @@ export const MantenimientoRoutes: Routes = [
         data: { title: '' },
       },
       {
-        path: 'talleres',
+        path: 'gestion-gastos',
         loadChildren: () =>
-          import('../talleres/router/routes').then((m) => m.TalleresRoutes),
+          import('../gastos/router/routes').then((m) => m.GastosRoutes),
+      },
+      {
+        path: 'categorias-gasto',
+        loadChildren: () =>
+          import('../categorias-gasto/router/routes').then(
+            (m) => m.CategoriasGastoRoutes,
+          ),
       },
       {
         path: 'proveedores',
         loadChildren: () =>
           import('../proveedores/router/routes').then(
             (m) => m.ProveedoresRoutes,
-          ),
-      },
-      {
-        path: 'gestion-mantenimiento',
-        loadChildren: () =>
-          import('../mantenimiento/router/routes').then(
-            (m) => m.MantenimientoRoutes,
           ),
       },
     ],

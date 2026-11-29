@@ -140,30 +140,24 @@ export class TreeMenuComponent implements OnInit {
         ],
       },
       {
-        name: 'Mantenimiento',
+        name: 'Gastos',
         children: [
           {
-            name: 'Gestion de Mantenimiento',
+            name: 'Gestion de Gastos',
             onClick: () => {
-              this.router.navigate(['/gestion-mantenimiento']);
+              this.router.navigate(['/gastos/gestion-gastos']);
             },
           },
           {
-            name: 'Compra de Repuestos',
+            name: 'Categorias de Gasto',
             onClick: () => {
-              this.router.navigate(['/compra-repuestos']);
-            },
-          },
-          {
-            name: 'Talleres',
-            onClick: () => {
-              this.router.navigate(['/talleres']);
+              this.router.navigate(['/gastos/categorias-gasto']);
             },
           },
           {
             name: 'Proveedores',
             onClick: () => {
-              this.router.navigate(['/proveedores']);
+              this.router.navigate(['/gastos/proveedores']);
             },
           },
         ],

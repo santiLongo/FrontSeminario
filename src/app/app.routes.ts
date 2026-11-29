@@ -35,7 +35,7 @@ export const routes: Routes = [
           import('lib-generales').then((m) => m.GeneralesRoutes),
       },
       {
-        path: 'mantenimiento',
+        path: 'gastos',
         loadChildren: () =>
           import('lib-mantenimiento').then((m) => m.MantenimientoRoutes),
       },

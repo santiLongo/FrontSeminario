@@ -5,11 +5,7 @@
         <form [formGroup]="formulario">
           <div class="row">
             <div class="col-3">
-              <app-combo
-                formControlName="provincia"
-                [type]="'ComboProvincia'"
-                [label]="'Provincia'"
-              ></app-combo>
+              <app-combo formControlName="provincia" [type]="'ComboProvincia'" [label]="'Provincia'"></app-combo>
             </div>
             <div class="col-3">
               <app-combo
@@ -19,30 +15,36 @@
                 [extraParams]="{ provincia: provincia.value }"
               ></app-combo>
             </div>
-            <div class="col-6">
-              <app-combo
-                formControlName="especialidad"
-                [type]="'ComboEspecialidad'"
-                [label]="'Especialidad'"
-              ></app-combo>
+            <div class="col-3">
+              <app-combo formControlName="rol" [type]="'ComboRolProveedor'" [label]="'Actúa como'"></app-combo>
+            </div>
+            <div class="col-3">
+              <app-combo formControlName="estado" [isLocal]="true" [data]="opcionesEstado" [label]="'Estado'"></app-combo>
             </div>
           </div>
         </form>
       </div>
       <div footer>
-        <app-button
-          (onClick)="onBuscar()"
-          [icon]="'search'"
-          label="Buscar"
-        ></app-button>
+        <app-button (onClick)="onBuscar()" [icon]="'search'" label="Buscar"></app-button>
       </div>
     </app-filter>
   </div>
-  <!--  -->
   <div body>
-    <!--  -->
     <br style="margin: 20" />
     <app-grid [dataService]="dataService" [config]="gridConfig"></app-grid>
   </div>
 </app-core-view>
-<p style="color: gray; font-family: cursive;">proveedores</p>
+
+<ng-template #rolesTpl let-row>
+  @for (rol of rolesDe(row); track rol) {
+    <span class="badge rounded-pill me-1" [class.bg-info]="rol === 'Taller'" [class.bg-primary]="rol !== 'Taller'">{{ rol }}</span>
+  }
+</ng-template>
+
+<ng-template #activoTpl let-row>
+  @if (row?.activo) {
+    <span class="badge bg-success">Sí</span>
+  } @else {
+    <span class="badge bg-secondary">No</span>
+  }
+</ng-template>

@@ -2,11 +2,8 @@
 <mat-dialog-content>
   <form [formGroup]="formulario">
     <div class="row mb-2">
-      <div class="col-6">
-        <app-combo label="Proveedor (opcional)" [type]="'ComboProveedores'" formControlName="idProveedor"></app-combo>
-      </div>
-      <div class="col-6">
-        <app-combo label="Taller (opcional)" [type]="'ComboTalleres'" formControlName="idTaller"></app-combo>
+      <div class="col-12">
+        <app-combo label="Proveedor" [type]="'ComboProveedores'" formControlName="idProveedor"></app-combo>
       </div>
     </div>
     <div class="row mb-3">

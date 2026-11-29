@@ -1,0 +1,113 @@
+<div class="ficha">
+  <div class="ficha-encabezado">
+    <div>
+      <div class="migas">
+        Gasto #{{ data.idGasto }} ·
+        @if (gasto) {
+          <span class="chip-tipo" [class.chip-otros]="!esMantenimiento">{{ gasto.tipoGasto }}</span>
+          › {{ gasto.categoria }}
+        }
+      </div>
+      <h2 class="titulo">{{ gasto?.titulo ?? 'Cargando...' }}</h2>
+    </div>
+    <div class="acciones">
+      <button type="button" class="btn btn-outline-secondary" [disabled]="!gasto" (click)="editar()">Editar</button>
+      <button
+        type="button"
+        class="btn btn-outline-danger"
+        [disabled]="!puedeEliminar"
+        [title]="gasto?.motivoNoEliminable ?? ''"
+        (click)="eliminar()"
+      >
+        Eliminar
+      </button>
+      <button type="button" class="btn-cerrar" title="Cerrar" (click)="cerrar()">
+        <mat-icon>close</mat-icon>
+      </button>
+    </div>
+  </div>
+
+  @if (gasto) {
+    <div class="ficha-datos">
+      <div class="dato">
+        <small>Fecha</small>
+        <div>{{ gasto.fecha | date: 'dd/MM/yyyy' }}</div>
+      </div>
+      <div class="dato">
+        <small>Vehículo</small>
+        <div>{{ gasto.vehiculo ?? '—' }}</div>
+      </div>
+      @if (esMantenimiento) {
+        <div class="dato">
+          <small>Kilómetros</small>
+          <div>
+            @if (gasto.kilometros != null) {
+              {{ gasto.kilometros | number: '1.0-0' }} km
+            } @else {
+              —
+            }
+          </div>
+        </div>
+      }
+      <div class="dato">
+        <small>Factura vinculada</small>
+        <div>
+          @if (gasto.tieneFactura) {
+            Sí
+          } @else if (puedeEliminar) {
+            No (se puede eliminar)
+          } @else {
+            No
+          }
+        </div>
+      </div>
+      <div class="dato">
+        <small>Proveedor</small>
+        <div>{{ gasto.proveedor ?? '—' }}</div>
+      </div>
+      @if (gasto.observaciones) {
+        <div class="dato">
+          <small>Observaciones</small>
+          <div class="observaciones">{{ gasto.observaciones }}</div>
+        </div>
+      }
+    </div>
+
+    @if (gasto.motivoNoEliminable) {
+      <small class="text-danger d-block mb-2">No se puede eliminar: {{ gasto.motivoNoEliminable }}</small>
+    }
+
+    <h6 class="seccion">Detalle</h6>
+    <div class="tabla-detalle">
+      <table class="table mb-0">
+        <thead>
+          <tr>
+            <th>Descripción</th>
+            <th>Tipo</th>
+            <th class="text-end">Cant.</th>
+            <th class="text-end">Importe</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (detalle of gasto.detalles; track detalle.idGastoDetalle) {
+            <tr>
+              <td>{{ detalle.descripcion }}</td>
+              <td>{{ descripcionTipo(detalle.tipoRenglon) }}</td>
+              <td class="text-end">{{ detalle.cantidad | number: '1.0-2' }}</td>
+              <td class="text-end">{{ detalle.importe | number: '1.2-2' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <div class="ficha-totales">
+      @if (gasto.userName) {
+        <small class="cargado-por">Cargado por {{ gasto.userName }} el {{ gasto.userDateTime | date: 'dd/MM/yyyy HH:mm' }}</small>
+      }
+      <span>Materiales <strong>$ {{ gasto.totalMateriales | number: '1.2-2' }}</strong></span>
+      <span>Mano de obra <strong>$ {{ gasto.totalManoDeObra | number: '1.2-2' }}</strong></span>
+      <span class="total">Costo total <strong>$ {{ gasto.total | number: '1.2-2' }}</strong></span>
+    </div>
+  }
+</div>

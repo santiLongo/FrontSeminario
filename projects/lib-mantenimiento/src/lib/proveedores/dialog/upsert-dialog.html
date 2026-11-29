@@ -42,8 +42,27 @@
         ></app-form-field>
       </div>
     </div>
+    <div class="row">
+      <div class="col-6">
+        <app-form-field
+            label="Teléfono"
+            formControlName="telefono"
+        ></app-form-field>
+      </div>
+      <div class="col-6">
+        <app-multiple-combo
+          [label]="'Actúa como'"
+          [type]="'ComboRolProveedor'"
+          formControlName="roles"
+        ></app-multiple-combo>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-12">
+        <mat-checkbox formControlName="activo">Activo</mat-checkbox>
+      </div>
+    </div>
   </form>
-  <app-grid style="margin-top: 10px;" [dataService]="dataService" [config]="config" [hiddenRefresh]="true"></app-grid>
 </mat-dialog-content>
 <mat-dialog-actions align="center">
   <div style="display: flex; width: 100%;">

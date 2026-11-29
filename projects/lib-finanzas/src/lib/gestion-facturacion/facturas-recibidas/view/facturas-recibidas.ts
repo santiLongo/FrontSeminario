@@ -39,7 +39,7 @@ export class FacturasRecibidasComponent implements OnInit {
                 { key: 'numero', title: 'Número', type: 'numeric' },
                 { key: 'fechaEmision', title: 'Fecha Emisión', type: 'date', format: 'ddMMyyyy' },
                 { key: 'fechaVencimiento', title: 'Vencimiento', type: 'date', format: 'ddMMyyyy' },
-                { key: 'nombreContraparte', title: 'Proveedor / Taller', type: 'text' },
+                { key: 'nombreContraparte', title: 'Proveedor', type: 'text' },
                 { key: 'total', title: 'Total', type: 'numeric' },
                 { key: 'saldoPendiente', title: 'Saldo', type: 'numeric' },
                 { key: 'estado', title: 'Estado', type: 'template', template: this.estadoTpl },

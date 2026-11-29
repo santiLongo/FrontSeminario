@@ -7,7 +7,6 @@ export interface DetalleItemModel {
 
 export interface CrearRecibidaModel {
     idProveedor?: number;
-    idTaller?: number;
     fechaEmision: Date;
     fechaVencimiento?: Date;
     porcentajeIva: number;

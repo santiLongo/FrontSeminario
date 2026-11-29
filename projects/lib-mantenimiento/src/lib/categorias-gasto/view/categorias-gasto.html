@@ -1,0 +1,32 @@
+<app-core-view title="Categorías de gasto">
+  <div header>
+    <app-filter>
+      <div body>
+        <form [formGroup]="formulario">
+          <div class="row">
+            <div class="col-6">
+              <app-combo formControlName="idTipoGasto" [type]="'ComboTipoGasto'" [label]="'Tipo de gasto'"></app-combo>
+            </div>
+            <div class="col-6">
+              <app-combo formControlName="estado" [isLocal]="true" [data]="opcionesEstado" [label]="'Estado'"></app-combo>
+            </div>
+          </div>
+        </form>
+      </div>
+      <div footer>
+        <app-button (onClick)="onBuscar()" [icon]="'search'" label="Buscar"></app-button>
+      </div>
+    </app-filter>
+  </div>
+  <div body>
+    <app-grid [dataService]="dataService" [config]="gridConfig"></app-grid>
+  </div>
+</app-core-view>
+
+<ng-template #activaTpl let-row>
+  @if (row?.activa) {
+    <span class="badge bg-success">Sí</span>
+  } @else {
+    <span class="badge bg-secondary">No</span>
+  }
+</ng-template>

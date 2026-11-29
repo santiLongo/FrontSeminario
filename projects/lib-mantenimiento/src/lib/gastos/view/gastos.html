@@ -1,0 +1,71 @@
+<app-core-view title="Gestión de Gastos">
+  <div header>
+    <app-filter>
+      <div body>
+        <form [formGroup]="formulario">
+          <div class="row">
+            <div class="col-3">
+              <app-combo formControlName="idVehiculo" [type]="'ComboVehiculos'" [label]="'Vehículo'"></app-combo>
+            </div>
+            <div class="col-3">
+              <app-combo
+                formControlName="idCategoriaGasto"
+                [type]="'ComboCategoriasGasto'"
+                [extraParams]="extraParamsCategoria"
+                [label]="'Categoría'"
+              ></app-combo>
+            </div>
+            <div class="col-6">
+              <app-combo formControlName="idProveedor" [type]="'ComboProveedores'" [label]="'Proveedor'"></app-combo>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-3">
+              <app-date-form-field label="Fecha desde" formControlName="fechaDesde"></app-date-form-field>
+            </div>
+            <div class="col-3">
+              <app-date-form-field label="Fecha hasta" formControlName="fechaHasta"></app-date-form-field>
+            </div>
+          </div>
+        </form>
+      </div>
+      <div footer>
+        <app-button (onClick)="onBuscar()" [icon]="'search'" label="Buscar"></app-button>
+      </div>
+    </app-filter>
+  </div>
+  <div body>
+    <div class="d-flex align-items-center mb-3">
+      <mat-button-toggle-group
+        [hideSingleSelectionIndicator]="true"
+        [formControl]="idTipoGasto"
+        (change)="onBuscar()"
+      >
+        <mat-button-toggle [value]="0">Todos</mat-button-toggle>
+        <mat-button-toggle [value]="1">Mantenimiento</mat-button-toggle>
+        <mat-button-toggle [value]="2">Otros</mat-button-toggle>
+      </mat-button-toggle-group>
+      <div class="ms-auto text-end">
+        <small class="text-body-secondary">Total del filtro ({{ totalFiltro?.cantidad ?? 0 }} gastos)</small>
+        <div class="fs-5 fw-semibold">$ {{ totalFiltro?.total ?? 0 | number: '1.2-2' }}</div>
+      </div>
+    </div>
+    <app-grid [dataService]="dataService" [config]="gridConfig"></app-grid>
+  </div>
+</app-core-view>
+
+<ng-template #fichaTpl let-row>
+  <button type="button" class="btn btn-link p-0" title="Ver ficha" (click)="verFicha(row); $event.stopPropagation()">
+    <mat-icon>visibility</mat-icon>
+  </button>
+</ng-template>
+
+<ng-template #vehiculoTpl let-row>
+  <app-vehiculo-link [idVehiculo]="row?.idVehiculo" [patente]="row?.vehiculo" pestania="mantenimientos" />
+</ng-template>
+
+<ng-template #tipoTpl let-row>
+  <span class="badge" [class.bg-primary]="row?.idTipoGasto === 1" [class.bg-secondary]="row?.idTipoGasto !== 1">
+    {{ row?.tipoGasto }}
+  </span>
+</ng-template>

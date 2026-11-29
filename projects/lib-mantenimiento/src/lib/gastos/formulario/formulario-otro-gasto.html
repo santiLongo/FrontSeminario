@@ -1,0 +1,55 @@
+<app-core-view [title]="titulo">
+  <div body>
+    @if (ref.loading) {
+      <app-overlay-spinner text="Guardando el gasto" />
+    }
+
+    <div class="card mb-3">
+      <div class="card-body">
+        <h6 class="card-subtitle mb-3 text-body-secondary">Datos del gasto</h6>
+        <form [formGroup]="formulario">
+          <div class="row">
+            <div class="col-6">
+              <app-form-field label="Título" formControlName="titulo"></app-form-field>
+            </div>
+            <div class="col-3">
+              <app-combo [label]="'Categoría'" [isLocal]="true" [data]="opcionesCategoria" formControlName="idCategoriaGasto"></app-combo>
+            </div>
+            <div class="col-3">
+              <app-date-form-field label="Fecha" formControlName="fecha"></app-date-form-field>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-6">
+              <app-combo [label]="'Vehículo (opcional)'" [type]="'ComboVehiculos'" formControlName="idVehiculo"></app-combo>
+            </div>
+            <div class="col-6">
+              <app-combo [label]="'Proveedor'" [type]="'ComboProveedores'" formControlName="idProveedor"></app-combo>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-12">
+              <app-textarea-form-field label="Observaciones" formControlName="observaciones"></app-textarea-form-field>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="card mb-3">
+      <div class="card-body">
+        <app-gasto-detalle />
+      </div>
+    </div>
+
+    <div class="d-flex gap-2">
+      <app-button [label]="'Cancelar'" [type]="'danger'" (onClick)="salir()"></app-button>
+      <div class="ms-auto d-flex gap-2">
+        @if (!idGasto) {
+          <app-button [label]="'Guardar y cargar otro'" [type]="'primary'" (onClick)="guardar(true)"></app-button>
+        }
+        <app-button [label]="'Guardar'" [type]="'success'" (onClick)="guardar(false)"></app-button>
+      </div>
+    </div>
+  </div>
+</app-core-view>

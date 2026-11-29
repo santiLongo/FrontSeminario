@@ -1,52 +1,38 @@
 import { Component, Inject, OnInit } from '@angular/core';
+import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { MatCheckboxModule } from '@angular/material/checkbox';
+import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import {
-  FormBuilder,
-  FormGroup,
-  ReactiveFormsModule,
-  Validators,
-} from '@angular/forms';
-import {
-  MAT_DIALOG_DATA,
-  MatDialogRef,
-  MatDialogModule,
-} from '@angular/material/dialog';
-import {
-  ComboComponent,
-  ButtonComponent,
-  FormFieldComponent,
   AlertService,
+  ButtonComponent,
+  ComboComponent,
   CuitMaskComponent,
-  GridComponent,
-  GridConfig,
+  FormFieldComponent,
+  MultipleComboComponent,
 } from 'lib-components';
-import { filter, switchMap } from 'rxjs';
+import { switchMap } from 'rxjs';
 import { ProveedoresHttpService } from '../services/http.service';
-import {
-  UpsertEspecialidadProveedor,
-  UpsertProveedorModel,
-} from './models/upsert-model';
-import { UpsertDataService } from './data.service';
-import { EspecialidadDialogComponent } from '../../shared/especialidad/especialidad';
-import { DialogService } from 'lib-servicios';
+import { UpsertProveedorModel } from './models/upsert-model';
+
+const ROL_PROVEEDOR = 2;
 
 @Component({
-  selector: 'app-upsert-localidad-dialog',
+  selector: 'app-upsert-proveedor-dialog',
   templateUrl: './upsert-dialog.html',
   imports: [
     MatDialogModule,
+    MatCheckboxModule,
     ComboComponent,
+    MultipleComboComponent,
     ButtonComponent,
     ReactiveFormsModule,
     FormFieldComponent,
     CuitMaskComponent,
-    GridComponent
-],
-  providers: [UpsertDataService],
+  ],
 })
 export class UpsertProveedorDialogComponent implements OnInit {
   public idProveedor?: number;
   public formulario: FormGroup;
-  public config: GridConfig<UpsertEspecialidadProveedor>;
 
   constructor(
     private dialogRef: MatDialogRef<UpsertProveedorDialogComponent>,
@@ -54,27 +40,25 @@ export class UpsertProveedorDialogComponent implements OnInit {
     private fb: FormBuilder,
     private alertService: AlertService,
     private httpService: ProveedoresHttpService,
-    public dataService: UpsertDataService,
-    private dialog: DialogService,
   ) {
     this.idProveedor = data?.idProveedor;
   }
 
   ngOnInit(): void {
     this.formSetup();
-    //
-    this.gridSetup();
-    //
+
     if (this.idProveedor) {
       this.httpService.get(this.idProveedor).subscribe((res: UpsertProveedorModel) => {
-        this.dataService.addAll(res.especialidades);
         this.formulario.patchValue({
           razonSocial: res.razonSocial,
-          cuit: res.cuit.toString(),
+          cuit: res.cuit ? res.cuit.toString() : null,
           direccion: res.direccion,
           responsable: res.responsable,
           mail: res.mail,
+          telefono: res.telefono,
           idLocalidad: res.idLocalidad,
+          activo: res.activo,
+          roles: res.roles,
         });
       });
     }
@@ -82,68 +66,16 @@ export class UpsertProveedorDialogComponent implements OnInit {
 
   formSetup() {
     this.formulario = this.fb.group({
-      razonSocial: [
-        ,
-        Validators.compose([Validators.required, Validators.maxLength(50)]),
-      ],
+      razonSocial: [, Validators.compose([Validators.required, Validators.maxLength(50)])],
       cuit: [, Validators.compose([Validators.maxLength(11)])],
-      direccion: [
-        ,
-        Validators.compose([Validators.required, Validators.maxLength(99)]),
-      ],
+      direccion: [, Validators.compose([Validators.required, Validators.maxLength(99)])],
       responsable: [, Validators.compose([Validators.maxLength(50)])],
       mail: [, Validators.compose([Validators.maxLength(50)])],
+      telefono: [, Validators.compose([Validators.maxLength(20)])],
       idLocalidad: [, Validators.required],
+      activo: [true],
+      roles: [[ROL_PROVEEDOR], Validators.required],
     });
-  }
-
-  gridSetup() {
-    this.config = {
-      columns: [
-        {
-          key: 'idEspecialidad',
-          title: 'Id',
-          type: 'numeric',
-          hidden: true,
-        },
-        {
-          key: 'descripcion',
-          title: 'Especialidad',
-          type: 'text',
-        },
-      ],
-      selectableSettings: {
-        selectable: true,
-        type: 'single',
-      },
-      toolBarActions: [
-        {
-          key: 'add',
-          label: 'Agregar Especialidad',
-          type: 'success',
-          onClick: () => this.agregarEspecialidades(),
-        },
-        {
-          key: 'eliminar',
-          label: 'Eliminar Especialidad',
-          type: 'danger',
-          onClick: (rows) => this.dataService.remove(rows[0]),
-        },
-      ],
-    };
-  }
-
-  agregarEspecialidades() {
-    this.dialog
-      .open(EspecialidadDialogComponent, {
-        data: { esSelecteable: true },
-        size: 'xxl',
-      })
-      .afterClosed()
-      .subscribe((esp: UpsertEspecialidadProveedor[]) => {
-        const data = esp;
-        this.dataService.addAll(data);
-      });
   }
 
   salir() {
@@ -153,36 +85,24 @@ export class UpsertProveedorDialogComponent implements OnInit {
   guardar() {
     this.formulario.markAllAsTouched();
 
+    const valores = this.formulario.getRawValue();
+    const sinRoles = !valores.roles || valores.roles.length === 0;
+    if (sinRoles) {
+      this.alertService.error$('Indique si actúa como Taller, Proveedor o ambos').subscribe();
+      return;
+    }
+
     if (this.formulario.invalid) {
       this.alertService.error$('Algunos campos contienen errores').subscribe();
       return;
     }
 
-    const command = this.formulario.getRawValue() as UpsertProveedorModel;
+    const command = valores as UpsertProveedorModel;
     command.idProveedor = this.idProveedor;
-    command.especialidades = this.dataService.data;
 
-    if (command.especialidades.length <= 0) {
-      this.alertService
-        .error$('Tiene que cargar al menos una especialidad')
-        .subscribe();
-      return;
-    }
-
-    this.alertService
-      .info$('Seguro que desea actualizar el proveedor?')
-      .pipe(
-        filter(Boolean),
-        switchMap(() => {
-          return this.httpService.upsert(command);
-        }),
-        switchMap(() => {
-          return this.alertService.success$(
-            'Exito',
-            'Se guardo el proveedor con exito',
-          );
-        }),
-      )
-      .subscribe(() => this.salir());
+    this.httpService
+      .upsert(command)
+      .pipe(switchMap(() => this.alertService.success$('Éxito', 'Se guardó el proveedor')))
+      .subscribe(() => this.dialogRef.close(true));
   }
 }

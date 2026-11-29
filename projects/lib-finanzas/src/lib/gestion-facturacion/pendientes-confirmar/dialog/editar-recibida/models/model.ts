@@ -7,7 +7,6 @@ export interface DetalleUpdateModel {
 
 export interface UpdateRecibidaModel {
     idProveedor?: number;
-    idTaller?: number;
     fechaEmision: Date;
     fechaVencimiento?: Date;
     porcentajeIva: number;

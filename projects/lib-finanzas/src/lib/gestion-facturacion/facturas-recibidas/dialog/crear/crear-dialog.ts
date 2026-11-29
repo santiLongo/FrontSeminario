@@ -68,7 +68,6 @@ export class CrearRecibidaDialogComponent implements OnInit, OnDestroy {
     formSetup() {
         this.formulario = this.fb.group({
             idProveedor: [null],
-            idTaller: [null],
             fechaEmision: [new Date(), Validators.required],
             fechaVencimiento: [null],
             porcentajeIva: [21, Validators.required],
@@ -96,8 +95,8 @@ export class CrearRecibidaDialogComponent implements OnInit, OnDestroy {
         this.formulario.markAllAsTouched();
         const raw = this.formulario.getRawValue();
 
-        if (!raw.idProveedor && !raw.idTaller) {
-            this.alertService.error$('Debe seleccionar un proveedor o un taller').subscribe();
+        if (!raw.idProveedor) {
+            this.alertService.error$('Debe seleccionar un proveedor').subscribe();
             return;
         }
         if (this.formulario.invalid) {
@@ -111,7 +110,6 @@ export class CrearRecibidaDialogComponent implements OnInit, OnDestroy {
 
         const command: CrearRecibidaModel = {
             idProveedor: raw.idProveedor,
-            idTaller: raw.idTaller,
             fechaEmision: raw.fechaEmision,
             fechaVencimiento: raw.fechaVencimiento,
             porcentajeIva: raw.porcentajeIva,

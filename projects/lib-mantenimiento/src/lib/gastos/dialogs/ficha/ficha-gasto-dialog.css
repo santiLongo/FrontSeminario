@@ -1,0 +1,129 @@
+.ficha {
+  padding: 28px 32px;
+  background: #f6f8fb;
+  color: #1f2937;
+}
+
+.ficha-encabezado {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.migas {
+  font-size: 0.875rem;
+  color: #6b7280;
+}
+
+.chip-tipo {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: #fde8c8;
+  color: #8a4b00;
+}
+
+.chip-tipo.chip-otros {
+  background: #e5e7eb;
+  color: #374151;
+}
+
+.titulo {
+  margin: 4px 0 0;
+  font-size: 1.5rem;
+  font-weight: 400;
+}
+
+.acciones {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.acciones .btn {
+  background: #fff;
+}
+
+.btn-cerrar {
+  border: none;
+  background: transparent;
+  color: #4b5563;
+  display: flex;
+  padding: 4px;
+  margin-left: 8px;
+  cursor: pointer;
+}
+
+.ficha-datos {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 16px 24px;
+  padding: 16px 20px;
+  margin-bottom: 20px;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+}
+
+.dato small {
+  color: #6b7280;
+}
+
+.observaciones {
+  white-space: pre-line;
+}
+
+.seccion {
+  color: #334155;
+  margin-bottom: 12px;
+}
+
+.tabla-detalle {
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.tabla-detalle th {
+  background: #f9fafb;
+  font-weight: 600;
+}
+
+.tabla-detalle th,
+.tabla-detalle td {
+  padding: 12px 18px;
+}
+
+.tabla-detalle tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.ficha-totales {
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 36px;
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid #d1d5db;
+  color: #6b7280;
+}
+
+.ficha-totales strong {
+  color: #1f2937;
+}
+
+.ficha-totales .total {
+  color: #1f2937;
+}
+
+.ficha-totales .total strong {
+  font-size: 1.25rem;
+}
+
+.cargado-por {
+  margin-right: auto;
+}

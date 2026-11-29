@@ -1,5 +1,6 @@
 export interface ProveedoresFilterModel {
-    localidad?: number;
-    provincia?: number;
-    especilidad?: number; 
+  localidad?: number;
+  provincia?: number;
+  rol?: number;
+  activo?: boolean | null;
 }

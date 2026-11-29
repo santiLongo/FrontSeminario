@@ -3,7 +3,7 @@ import { ApiHttpService, GridState, HttpRef, PagedResult } from 'lib-servicios';
 import { Observable } from 'rxjs';
 import { MantenimientoLibService } from '../../config/mantenimiento.service';
 import { ProveedoresFilterModel } from '../models/proveedores-filter-model';
-import { ProveedoresGridModel } from '../models/proveedores-grid-model';
+import { ProveedoresDeleteResponse, ProveedoresGridModel } from '../models/proveedores-grid-model';
 import { UpsertProveedorModel } from '../dialog/models/upsert-model';
 
 @Injectable({
@@ -35,5 +35,10 @@ export class ProveedoresHttpService {
   get(idProveedor: number): Observable<UpsertProveedorModel> {
     const fullUrl = this.url + 'get';
     return this.http.getWithBlock(fullUrl, { idProveedor });
+  }
+
+  delete(idProveedor: number): Observable<ProveedoresDeleteResponse> {
+    const fullUrl = this.url + 'delete';
+    return this.http.postWithBlock(fullUrl, { idProveedor });
   }
 }

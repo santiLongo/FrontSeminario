@@ -17,7 +17,7 @@ export class MantenimientoDashboardComponent {
   constructor(@Inject(DASHBOARD) private dashboard: IDashboardService) {}
 
   ngAfterViewInit(): void {
-    this.dashboard.getDashboard('mantenimiento').subscribe((res) => {
+    this.dashboard.getDashboard('gastos').subscribe((res) => {
       this.cards = res;
     });
   }

@@ -65,7 +65,6 @@ export class EditarRecibidaDialogComponent implements OnInit, OnDestroy {
     ngOnInit(): void {
         this.formulario = this.fb.group({
             idProveedor: [null],
-            idTaller: [null],
             fechaEmision: [null, Validators.required],
             fechaVencimiento: [null],
             porcentajeIva: [21, Validators.required],
@@ -91,7 +90,6 @@ export class EditarRecibidaDialogComponent implements OnInit, OnDestroy {
         this.httpService.getFactura(this.data.idFactura, 2).subscribe((factura) => {
             this.formulario.patchValue({
                 idProveedor: factura.idProveedor,
-                idTaller: factura.idTaller,
                 fechaEmision: factura.fechaEmision ? new Date(factura.fechaEmision) : null,
                 fechaVencimiento: factura.fechaVencimiento ? new Date(factura.fechaVencimiento) : null,
                 porcentajeIva: factura.porcentajeIva,
@@ -123,8 +121,8 @@ export class EditarRecibidaDialogComponent implements OnInit, OnDestroy {
         this.formulario.markAllAsTouched();
         const raw = this.formulario.getRawValue();
 
-        if (!raw.idProveedor && !raw.idTaller) {
-            this.alertService.error$('Debe seleccionar un proveedor o un taller').subscribe();
+        if (!raw.idProveedor) {
+            this.alertService.error$('Debe seleccionar un proveedor').subscribe();
             return;
         }
         if (this.formulario.invalid) {
@@ -138,7 +136,6 @@ export class EditarRecibidaDialogComponent implements OnInit, OnDestroy {
 
         const command: UpdateRecibidaModel = {
             idProveedor: raw.idProveedor,
-            idTaller: raw.idTaller,
             fechaEmision: raw.fechaEmision,
             fechaVencimiento: raw.fechaVencimiento,
             porcentajeIva: raw.porcentajeIva,

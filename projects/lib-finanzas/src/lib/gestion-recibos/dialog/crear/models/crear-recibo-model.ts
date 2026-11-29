@@ -3,7 +3,6 @@ export interface CrearReciboModel {
     fechaRecibo: Date;
     idCliente?: number;
     idProveedor?: number;
-    idTaller?: number;
     idMoneda: number;
     tipoCambio?: number;
     observaciones?: string;
